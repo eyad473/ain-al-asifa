@@ -1,1 +1,29 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>x</title></head><body><script type="module" src="/src/main.ts"></script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>عين العاصفة</title>
+<meta name="description" content="لعبة أكشن ثلاثية الأبعاد: قُد درونًا هجوميًا فوق صحراء خيالية وواجه جيشًا آليًا. تعمل دون اتصال.">
+<meta name="theme-color" content="#1a100a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="عين العاصفة">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/apple-180.png">
+<style>
+html,body{margin:0;height:100%;background:#1a100a;color:#f4e9d2;overflow:hidden;overscroll-behavior:none}
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-content:center;gap:.6rem;text-align:center;background:#1a100a;font-family:"Changa Variable",system-ui,sans-serif;transition:opacity .6s}
+#splash.gone{opacity:0;pointer-events:none}#splash h1{margin:0;font-size:2.6rem;font-weight:700}#splash p{margin:0;color:#c9ad7f;font-size:1rem;max-width:26rem;padding:0 1.5rem}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="مشهد اللعبة"></canvas>
+<div id="app"></div>
+<div id="splash"><h1>عين العاصفة</h1><p>نجهّز الصحراء</p></div>
+<noscript>تحتاج اللعبة إلى تفعيل JavaScript.</noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

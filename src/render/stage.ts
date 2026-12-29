@@ -111,6 +111,8 @@ export class Stage {
     this.renderer.setPixelRatio(dpr); this.renderer.setSize(this.width, this.height, false);
     this.post.setSize(Math.max(2, Math.round(this.width * dpr)), Math.max(2, Math.round(this.height * dpr)));
   }
+  /** Fraction of the preset's particle detail, set by the governor. */
+  setEffects(k: number): void { this.effects.detail = (this.q.id === 'high' ? 1 : this.q.id === 'medium' ? 0.75 : 0.5) * k; }
   setScale(s: number): void { if (Math.abs(s - this.scale) < 0.01) return; this.scale = s; this.applySize(); }
 
   /** Drops all marks and particles between missions. */
