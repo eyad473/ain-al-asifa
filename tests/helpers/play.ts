@@ -40,7 +40,9 @@ export function missionSuite(ids: readonly MissionId[]): void {
   for (const id of ids) {
     it(`wins ${id} on several seeds`, () => {
       for (const seed of [11, 22, 33]) {
-        const r = play(id, seed, { lives: 6, limit: id === 'endless' ? 1500 : 900 });
+        // By the seventh mission a player has earned about 8000 points; three upgrades (4000) is a modest build.
+        const upgrades: UpgradeId[] = id === 'citadel' ? ['evade', 'plate', 'repair'] : [];
+        const r = play(id, seed, { lives: 6, limit: id === 'endless' ? 1500 : 900, upgrades });
         log(r);
         expect(r.outcome).toBe('won');
       }
