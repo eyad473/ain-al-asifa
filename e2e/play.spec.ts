@@ -41,7 +41,7 @@ test.describe('keyboard, mouse and pad', () => {
   });
   test('an explosion looks like one', async ({ page }) => {
     await open(page); await page.evaluate(() => { dev.app.store.data.settings.quality = 'medium'; dev.app.applySettings(); }); await hold(page); await page.evaluate(go, 'convoy');
-    await page.evaluate(() => { const p = dev.app.session.sim.player, x = p.x + 40, z = p.z - 40, id = dev.spawn('tank', x, z, 1); dev.look(x + 13, 6, z + 16, 0.68, -0.22); dev.run(0.3); dev.kill(id); dev.run(0.25); }); await shot(page, 'explosion-1'); await page.evaluate(() => dev.run(1.2)); await shot(page, 'explosion-2');
+    await page.evaluate(() => { const w = dev.app.world, [x, z] = w.terrain.roads.convoy?.[4] ?? Object.values(w.terrain.roads as Record<string, [number, number][]>)[0]![6]!, id = dev.spawn('tank', x, z, 1), cx = x + 15, cz = z + 15, h = w.ground(cx, cz) + 5; dev.look(cx, 5, cz, Math.PI / 4, Math.atan2(w.ground(x, z) + 3 - h, 21)); dev.run(0.3); dev.kill(id); dev.run(0.25); }); await shot(page, 'explosion-1'); await page.evaluate(() => dev.run(1.2)); await shot(page, 'explosion-2');
   });
 });
 test.describe('touch', () => {

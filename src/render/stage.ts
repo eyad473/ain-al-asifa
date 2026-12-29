@@ -14,7 +14,7 @@ import { makeHardMaterial } from '../models/material';
 import type { Sim } from '../entities/sim';
 import type { World } from '../world/world';
 import { CameraRig } from './cameraRig';
-import type { InstancePool } from './instances';
+import { InstancePool } from './instances';
 import { makeRotorPool, PlayerView } from './playerView';
 import { Post } from './post';
 import { Scenery } from './scenery';
@@ -125,7 +125,8 @@ export class Stage {
     const fogWant = this.light.fogDensity * (this.tod === 'storm' ? 0.36 / Math.max(0.2, sim.cond.sight) : sim.cond.sight < 0.5 && this.tod === 'noon' ? 4.5 : 1);
     this.fogNow = damp(this.fogNow, fogWant, 0.6, dt); G.uFogDensity.value = this.fogNow;
     rig.update(sim, alpha, dt);
-    if (this.csm) this.csm.update(); else this.followSun(cam);
+    const shade = InstancePool.shade;
+    if (this.csm) { this.csm.update(); shade.r2 = Infinity; } else { this.followSun(cam); const s = this.sun!.target.position; shade.x = s.x; shade.z = s.z; shade.r2 = (this.q.shadowRange * 0.72) ** 2; }
     ef.cam.copy(cam.position); ef.update(dt);
     if (ef.shake > 0) { rig.shake(ef.shake); ef.shake = 0; }
     this.ambience(sim, cam, dt);

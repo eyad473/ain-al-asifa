@@ -5,7 +5,7 @@ import { BASE, MAP, MESAS, ROADS, ROAD_WIDTH, SITES, WADI, WADI_DEPTH, WADI_WIDT
 const distToSegment = (x: number, z: number, a: readonly [number, number], b: readonly [number, number]): number => {
   const dx = b[0] - a[0], dz = b[1] - a[1];
   const t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1);
-  return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+  const ex = x - a[0] - dx * t, ez = z - a[1] - dz * t; return Math.sqrt(ex * ex + ez * ez);
 };
 export const distToPath = (x: number, z: number, path: readonly (readonly [number, number])[]): number => {
   let best = Infinity;
@@ -52,7 +52,10 @@ export class Terrain {
     const { n } = this;
     const ns = this.noise;
     const wadi = smoothPath(WADI, 30);
+    // The river bed only matters nearby. Distance changes by at most one cell per cell, so far stretches are skipped.
+    const reach = WADI_WIDTH * 1.35 + 14; let clearUntil = 0;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      if (i === 0) clearUntil = 0;
       const x = i * MAP.cell - MAP.half, z = j * MAP.cell - MAP.half, k = j * n + i;
       let h = 20 + ns.fbm(x / 430, z / 430, 3) * 30;
       // Wind-shaped dunes: warped ridges with a gentle windward side and a steep lee side.
@@ -64,8 +67,9 @@ export class Terrain {
       h += dune * duneMask * (5 + 5 * (ns.at(x / 130, z / 130) + 0.6)) + ns.fbm(x / 46, z / 46, 3) * 2.1;
       let rock = 0;
       for (const [mx, mz, r, mh] of MESAS) {
-        const d = Math.hypot(x - mx, z - mz);
-        if (d > r * 1.9) continue;
+        const ax = x - mx, az = z - mz;
+        if (ax * ax + az * az > r * r * 3.61) continue;
+        const d = Math.sqrt(ax * ax + az * az);
         const wob = d + ns.fbm(x / 38, z / 38, 3) * r * 0.55;
         const wall = 1 - smoothstep(r * 0.78, r * 0.98, wob);
         const skirt = 1 - smoothstep(r * 0.8, r * 1.6, wob);
@@ -73,14 +77,21 @@ export class Terrain {
         h += (wall * 0.72 + step + skirt * skirt * 0.24) * mh * (0.93 + ns.at(x / 21, z / 21) * 0.07);
         rock = Math.max(rock, smoothstep(0.05, 0.5, skirt));
       }
-      const wd = distToPath(x, z, wadi) + ns.fbm(x / 55, z / 55, 3) * 13;
-      const cut = 1 - smoothstep(WADI_WIDTH * 0.5, WADI_WIDTH * 1.35, wd);
-      h -= cut * WADI_DEPTH;
-      rock = Math.max(rock, smoothstep(0.1, 0.9, cut * (1 - cut) * 4) * 0.8);
+      if (i >= clearUntil) {
+        const raw = distToPath(x, z, wadi);
+        if (raw > reach) clearUntil = i + Math.floor((raw - reach) / MAP.cell) + 1;
+        else {
+          const cut = 1 - smoothstep(WADI_WIDTH * 0.5, WADI_WIDTH * 1.35, raw + ns.fbm(x / 55, z / 55, 3) * 13);
+          h -= cut * WADI_DEPTH;
+          rock = Math.max(rock, smoothstep(0.1, 0.9, cut * (1 - cut) * 4) * 0.8);
+        }
+      }
       const edge = Math.max(Math.abs(x), Math.abs(z));
-      const rim = smoothstep(655, 768, edge + ns.fbm(x / 120, z / 120, 3) * 40);
-      h += rim * (46 + ns.ridged(x / 150, z / 150, 4) * 62);
-      rock = Math.max(rock, rim * 0.9);
+      if (edge > 610) {
+        const rim = smoothstep(655, 768, edge + ns.fbm(x / 120, z / 120, 3) * 40);
+        h += rim * (46 + ns.ridged(x / 150, z / 150, 4) * 62);
+        rock = Math.max(rock, rim * 0.9);
+      }
       this.height[k] = h;
       this.rock[k] = rock;
     }
