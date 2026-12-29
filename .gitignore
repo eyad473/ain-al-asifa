@@ -6,3 +6,4 @@ playwright-report
 shots
 *.log
 dist-e2e
+release
