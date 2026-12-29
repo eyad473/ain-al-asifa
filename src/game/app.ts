@@ -82,7 +82,9 @@ export class App implements Shell {
     for (const t of ['pointerdown', 'keydown', 'touchend'] as const) addEventListener(t, unlock, { passive: true });
     this.audio.onReady = () => { this.applySettings(); this.music.start(this.session ? 'game' : 'menu'); };
     document.addEventListener('visibilitychange', () => { this.hidden = document.hidden; if (document.hidden) { this.pause(); this.store.write(); this.audio.suspend(); } else { this.audio.resume(); this.last = 0; if (this.mode === 'playing') void this.keepAwake(true); } });
-    addEventListener('blur', () => this.pause()); addEventListener('pagehide', () => this.store.write());
+    addEventListener('blur', () => this.pause()); // Ctrl (descend) with W closes the tab in most browsers, so ask before a flight is thrown away.
+    addEventListener('beforeunload', (e) => { if (this.mode === 'playing' && this.input.device === 'keys') { this.store.write(); e.preventDefault(); } });
+    addEventListener('pagehide', () => this.store.write());
     this.input.keys.onLockLost = () => this.pause(); this.input.pad.onLost = () => this.pause(); this.hud.pause.addEventListener('click', () => this.pause());
     addEventListener('keydown', (e) => { if (this.input.keys.capture || this.mode === 'playing') return; if (e.code === 'Escape') { e.preventDefault(); this.back(); } else if (e.code.startsWith('Arrow') && !(e.target instanceof HTMLInputElement)) { if (moveFocus(this.ui, e.code.slice(5) as 'Up')) e.preventDefault(); } });
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.pause(); this.auto = false; });
@@ -95,7 +97,10 @@ export class App implements Shell {
   // ---- screens -------------------------------------------------------------------------------------------------
   click(kind: 'click' | 'back' | 'locked' | 'checkpoint' = 'click'): void { this.audio.play(kind, { gain: kind === 'click' || kind === 'back' ? 0.16 : 0.3, prio: 5 }); }
   announce(text: string): void { this.live.textContent = ''; this.live.textContent = text; this.hud.flash(text); }
-  private mount(s: Screen | null): void { this.screen?.destroy?.(); clear(this.ui); this.screen = s; if (s) { this.ui.append(s.el); if (this.input.device !== 'touch') focusFirst(this.ui); } this.root.dataset.mode = this.mode; }
+  private mount(s: Screen | null): void {
+    // A button still down from play must be released before it can act on a screen.
+    if (this.mode !== 'menu') for (let i = 0; i < 17; i++) this.padHeld.add(i);
+    this.screen?.destroy?.(); clear(this.ui); this.screen = s; if (s) { this.ui.append(s.el); if (this.input.device !== 'touch') focusFirst(this.ui); } this.root.dataset.mode = this.mode; }
   private show(name: string, arg?: string): void {
     this.menu.hangar = name === 'hangar' && this.mode === 'menu';
     const make: Record<string, () => Screen> = { title: () => title(this), campaign: () => campaign(this, arg), hangar: () => hangar(this), record: () => recordScreen(this), settings: () => settings(this), touch: () => touchEditor(this), pause: () => this.pauseScreen() };
@@ -109,7 +114,7 @@ export class App implements Shell {
   }
   showDrone(id: DroneId): void { this.menu.setDrone(id); }
   toMenu(name: string): void {
-    this.endSession(); this.mode = 'menu'; this.stack = [[name]]; this.stage.reset(); this.stage.thermal = false; this.stage.rig.orbit = false; this.stage.rig.mode = 'chase'; this.stage.setLighting('sunset');
+    this.endSession(); this.marks.reset(); this.mode = 'menu'; this.stack = [[name]]; this.stage.reset(); this.stage.thermal = false; this.stage.rig.orbit = false; this.stage.rig.mode = 'chase'; this.stage.setLighting('sunset');
     this.menu.setDrone(this.store.data.drone); this.show(name); this.music.start('menu'); this.music.mode = 'menu'; this.music.intensity(0);
   }
 

@@ -10,7 +10,7 @@ export class KeyboardMouse {
   capture: ((code: string | null) => void) | null = null;
   lastUsed = 0;
   onLockLost: (() => void) | null = null;
-  private dragging = false; private wanted = false;
+  private dragging = false; private wanted = false; private leaving = false;
 
   constructor(private readonly target: HTMLElement, private readonly settings: () => Settings) {
     addEventListener('keydown', (e) => this.key(e, true)); addEventListener('keyup', (e) => this.key(e, false));
@@ -20,7 +20,7 @@ export class KeyboardMouse {
     addEventListener('mousemove', (e) => { if (!this.enabled || !(this.locked || this.dragging)) return; this.lastUsed = performance.now(); if (Math.abs(e.movementX) < 400 && Math.abs(e.movementY) < 400) { this.dx += e.movementX; this.dy += e.movementY; } });
     addEventListener('contextmenu', (e) => { if (this.enabled || this.capture) e.preventDefault(); });
     addEventListener('blur', () => this.release());
-    document.addEventListener('pointerlockchange', () => { if (this.locked) { this.wanted = false; this.dragging = false; } else { this.release(); if (this.enabled) this.onLockLost?.(); } });
+    document.addEventListener('pointerlockchange', () => { if (this.locked) { this.wanted = false; this.dragging = false; } else { const own = this.leaving; this.leaving = false; this.release(); if (this.enabled && !own) this.onLockLost?.(); } });
     document.addEventListener('pointerlockerror', () => { this.wanted = false; });
   }
   get locked(): boolean { return document.pointerLockElement === this.target; }
@@ -30,7 +30,7 @@ export class KeyboardMouse {
     this.wanted = true;
     try { const r = this.target.requestPointerLock() as unknown; if (r instanceof Promise) r.catch(() => { this.wanted = false; }); } catch { this.wanted = false; }
   }
-  unlock(): void { if (this.locked) document.exitPointerLock(); }
+  unlock(): void { if (!this.locked) return; this.leaving = true; document.exitPointerLock(); }
   release(): void { this.held.clear(); this.dragging = false; }
   private finish(code: string | null): void { const f = this.capture; this.capture = null; f?.(code); }
   private button(b: number, down: boolean): void { this.apply(`Mouse${b}`, down); }

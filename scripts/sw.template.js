@@ -13,7 +13,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((hit) => hit
-      || fetch(e.request).catch(() => (e.request.mode === 'navigate' ? caches.match('./') : Response.error()))),
+    caches.match(e.request, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit
+      || fetch(e.request).catch(() => (e.request.mode === 'navigate' ? caches.match('./', { ignoreVary: true }) : Response.error()))),
   );
 });

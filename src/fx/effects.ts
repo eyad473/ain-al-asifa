@@ -68,9 +68,10 @@ export class Effects {
     this.fx.spawn(PT.streak, x, y, z, nx * v * 0.7 + S(v), ny * v * 0.7 + R() * v, nz * v * 0.7 + S(v), 0.25 + R() * 0.4, 0.025, 0.28, 5, 2.4, 0.7, 1, 1.2, -13, 0);
   }
   private muzzle(e: SimEvent): void {
-    const big = e.tag === 'boss' || e.tag === 'aa' ? 1.5 : e.tag === 'cannon' ? 0.62 : e.tag === 'wing' ? 0.35 : 1;
+    // Shrinks right in front of the lens, where a full-size flash would hide the target.
+    const near = Math.min(1, Math.hypot(e.x - this.cam.x, e.y - this.cam.y, e.z - this.cam.z) / 6), big = near * (e.tag === 'boss' || e.tag === 'aa' ? 1.5 : e.tag === 'cannon' ? 0.62 : e.tag === 'wing' ? 0.35 : 1);
     this.fx.spawn(PT.flash, e.x + e.dx * 0.3, e.y + e.dy * 0.3, e.z + e.dz * 0.3, 0, 0, 0, 0.045, 0.5 * big, 0.75 * big, 6, 3.4, 1.3, 1);
-    if (R() < 0.35) this.fx.spawn(PT.smoke, e.x, e.y, e.z, e.dx * 5 + S(0.6), e.dy * 5 + 0.4, e.dz * 5 + S(0.6), 0.5, 0.12, 0.7 * big, 0.7, 0.66, 0.6, 0.22, 3, 0.4, 0.6);
+    if (near > 0.5 && R() < 0.35) this.fx.spawn(PT.smoke, e.x, e.y, e.z, e.dx * 5 + S(0.6), e.dy * 5 + 0.4, e.dz * 5 + S(0.6), 0.5, 0.12, 0.7 * big, 0.7, 0.66, 0.6, 0.22, 3, 0.4, 0.6);
     if (R() < 0.4) this.light(e.x, e.y, e.z, 0xffb050, 26 * big, 18, 0.05);
   }
   private impact(e: SimEvent): void {
