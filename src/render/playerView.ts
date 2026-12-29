@@ -72,6 +72,8 @@ export class PlayerView {
     this.clusterVisible = p.alive && p.clusters > 0 && p.agl > 7 && p.pitch < -0.12;
     this.ring.visible = this.clusterVisible;
     if (!this.clusterVisible) return;
+    // Faint while merely flying low, clear when the pilot looks down to aim it.
+    (this.ring.material as THREE.LineBasicMaterial).opacity = Math.min(0.85, 0.12 + Math.max(0, -p.pitch - 0.25) * 1.6);
     for (let i = 0; i < 56; i++) { const a = (i / 56) * Math.PI * 2, x = w.clusterX + Math.cos(a) * CLUSTER.spread, z = w.clusterZ + Math.sin(a) * CLUSTER.spread; this.ringPos.setXYZ(i, x, sim.world.ground(x, z) + 0.4, z); }
     this.ringPos.needsUpdate = true;
   }

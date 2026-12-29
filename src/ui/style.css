@@ -206,7 +206,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .calm .deny{animation:none;outline:2px solid var(--alert)}
 .toast{position:absolute;top:21%;left:0;right:0;text-align:center;font-family:var(--display);font-size:1.55rem;opacity:0;transition:opacity .25s;padding:0 1rem}
 .toast.on{opacity:1}
-.warn{position:absolute;bottom:27%;left:50%;translate:-50% 0;opacity:0;padding:.15rem 1rem;background:var(--alert);color:#1c1008;font-weight:700;font-size:1.0625rem;border-radius:3px;text-shadow:none;white-space:nowrap}
+.warn{position:absolute;top:14%;left:50%;translate:-50% 0;opacity:0;padding:.15rem 1rem;background:var(--alert);color:#1c1008;font-weight:700;font-size:1.0625rem;border-radius:3px;text-shadow:none;white-space:nowrap}
 .warn.on{opacity:1}
 .pausebtn{display:none;position:absolute;pointer-events:auto;width:56px;height:56px;place-items:center;font-size:1.25rem;top:calc(6px + env(safe-area-inset-top));left:calc(118px + env(safe-area-inset-left))}
 [data-device=touch] .pausebtn{display:grid}
@@ -266,7 +266,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
  .h-status{top:calc(196px + env(safe-area-inset-top));bottom:auto;width:calc(100vw - 24px)}
  .say{position:fixed;top:calc(236px + env(safe-area-inset-top));right:12px;left:12px;margin:0!important}
  .toast{top:31%}
- .warn{bottom:44%}
+ .warn{top:36%}
 }
 @media (max-height:520px){
  .title-box{gap:.5rem;width:min(20rem,46vw)}
@@ -292,7 +292,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
  .drone-info{gap:.1rem}
  .h-nums{gap:.6rem;font-size:.8125rem}
  .h-status{width:min(20rem,34vw);bottom:calc(8px + env(safe-area-inset-bottom))}
- .toast{top:16%;font-size:1.25rem}
+ .toast{top:26%;font-size:1.25rem}
+ .warn{top:15%}
  .detect{position:fixed;bottom:calc(46px + env(safe-area-inset-bottom));left:50%;translate:-50% 0;width:9rem}
  .say{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;translate:-50% 0;width:min(24rem,40vw);margin:0!important}
  .edit-panel{top:6px;padding:.4rem .8rem}

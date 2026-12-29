@@ -101,7 +101,8 @@ function collide(sim: Sim, m: Projectile, dx: number, dy: number, dz: number, d:
     for (let i = 0; i < n; i++) {
       const u = sim.nearUnit(i);
       if (!u.active || (m.friendly ? u.team === 'friend' : u.team !== 'friend')) continue;
-      if (!u.alive && isInfantry(u.kind)) continue;
+      // Split warheads are born inside the wreck they came from, so hulls do not stop them.
+      if (!u.alive && (isInfantry(u.kind) || m.kind === 'mini')) continue;
       const grow = m.kind === 'round' ? (isInfantry(u.kind) ? 0.55 : u.kind === 'drone' ? 0.6 : 0.12) : 0.35;
       const t = sim.rayUnit(u, m.x, m.y, m.z, dx, dy, dz, best, grow);
       if (t >= 0 && t < best) { best = t; hit = u; }
@@ -168,14 +169,14 @@ function impact(sim: Sim, m: Projectile, u: Unit | null, dx: number, dy: number,
       return;
     case 'missile': case 'mini': {
       m.active = false;
-      const mini = m.kind === 'mini';
+      // The tracked unit counts too: a near miss that kills by blast still splits.
+      const mini = m.kind === 'mini', prey = u ?? (m.target >= 0 ? sim.units[m.target]! : null), was = prey?.alive ?? false;
       if (u) {
         if (!mini && u.team === 'enemy') sim.stats.missileHits++;
-        const was = u.alive;
         sim.hitUnit(u, m.damage, 'missile', dx, dz);
-        if (was && !u.alive && !mini && sim.player.has('split')) splitWarhead(sim, u);
       }
       sim.explode(m.x, m.y, m.z, mini ? 3.5 : MISSILE.splash, mini ? 15 : MISSILE.splashDamage, m.kind, 'missile', u ? u.id : -1);
+      if (prey && was && !prey.alive && !mini && sim.player.has('split')) splitWarhead(sim, prey);
       return;
     }
     case 'bomblet': {
@@ -205,7 +206,7 @@ function splitWarhead(sim: Sim, from: Unit): void {
     if (made >= UPGRADE_TUNING.splitCount) break;
     if (!u.alive || u.team !== 'enemy' || u === from || u.invulnerable || Math.hypot(u.x - from.x, u.z - from.z) > UPGRADE_TUNING.splitRange) continue;
     const a = made * 2.1;
-    fireHoming(sim, 'mini', from.x, from.y + 4, from.z, Math.cos(a) * 0.5, 1, Math.sin(a) * 0.5, u.id, MISSILE.splitDamage);
+    fireHoming(sim, 'mini', from.x, from.y + from.spec.hy * 2 + 1, from.z, Math.cos(a) * 0.5, 1, Math.sin(a) * 0.5, u.id, MISSILE.splitDamage);
     made++;
   }
 }

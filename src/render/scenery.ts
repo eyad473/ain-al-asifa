@@ -38,7 +38,7 @@ const foliage = (kind: 'shrub' | 'grass' | 'tree'): [THREE.BufferGeometry, THREE
   if (kind === 'grass') for (let i = 0; i < (g.hi ? 13 : 6); i++) blade(r.range(0, 6.28), r.range(0.12, 0.45), r.range(0.35, 0.8), g.hi ? 0.05 : 0.11, r.pick([0xb39a5e, 0xa08f52, 0xc4a96c]));
   if (kind === 'shrub') {
     for (let i = 0; i < (g.hi ? 7 : 3); i++) { const a = r.range(0, 6.28), t = r.range(0.4, 0.9); g.cyl(0.03, 0.012, 0.9, 4, { x: Math.sin(a) * 0.25, y: 0.38, z: Math.cos(a) * 0.25, rx: Math.cos(a) * t, rz: -Math.sin(a) * t }, { color: 0x5c4630 }); }
-    for (let i = 0; i < (g.hi ? 58 : 18); i++) { const a = r.range(0, 6.28), q = r.range(0.1, 0.62); g.sheet(1, 1, (u, v) => { const b = a + (u - 0.5) * (g.hi ? 0.42 : 0.6) * (1 - v * 0.8), d = q + v * 0.3; return [Math.cos(b) * d, 0.18 + q * 0.35 + v * 0.28 + (1 - q) * 0.3, Math.sin(b) * d]; }, {}, { color: r.pick([0x8a7d50, 0x9c8c5c, 0xa99766, 0x7a7048]), heat: 0.05 }, () => 0.04); }
+    for (let i = 0; i < (g.hi ? 92 : 22); i++) { const a = r.range(0, 6.28), q = r.range(0.1, 0.62); g.sheet(1, 1, (u, v) => { const b = a + (u - 0.5) * (g.hi ? 0.24 : 0.55) * (1 - v * 0.85), d = q + v * 0.3; return [Math.cos(b) * d, 0.18 + q * 0.35 + v * 0.28 + (1 - q) * 0.3, Math.sin(b) * d]; }, {}, { color: r.pick([0x8a7d50, 0x9c8c5c, 0xa99766, 0x7a7048]), heat: 0.05 }, () => 0.04); }
   }
   if (kind === 'tree') {
     g.cyl(0.17, 0.09, 2.0, 7, { y: 0.95, rz: 0.12 }, { color: 0x55422f });

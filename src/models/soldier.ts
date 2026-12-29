@@ -5,7 +5,7 @@ import { lod2 } from './geo';
 type Pair = [THREE.BufferGeometry, THREE.BufferGeometry];
 export const BONES = ['torso', 'head', 'armU', 'armL', 'legU', 'legL', 'rifle', 'tube'] as const;
 export type Bone = (typeof BONES)[number];
-const CLOTH = 0x8b7752, VEST = 0x4f4835, SKIN = 0x7a5a42, BOOT = 0x2f261d;
+const CLOTH = 0xa58f64, VEST = 0x73674a, SKIN = 0x7a5a42, BOOT = 0x463829;
 
 /** Rigid pieces that overlap at the joints; each is modelled at its own pivot. */
 export function soldierParts(): Record<Bone, Pair> {
@@ -14,8 +14,8 @@ export function soldierParts(): Record<Bone, Pair> {
     // Pivot: pelvis.
     torso: lod2((g) => {
       g.cyl(0.155, 0.17, 0.2, 9, { y: 0.02 }, cloth); g.cyl(0.165, 0.2, 0.42, 9, { y: 0.3 }, cloth);
-      g.box(0.4, 0.4, 0.27, { y: 0.33 }, vest, 0.03, 0.02); g.box(0.34, 0.42, 0.18, { y: 0.34, z: 0.2 }, { color: 0x5e5238, bevel: 0.04 }, 0.03, 0.04);
-      if (g.hi) { for (let i = -1; i <= 1; i++) g.box(0.1, 0.13, 0.07, { x: i * 0.115, y: 0.24, z: -0.165 }, { color: 0x453d2b, bevel: 0.012 }); g.axle(0.07, 0.36, 8, { y: 0.6, z: 0.2 }, { color: 0x6d6040 }); g.box(0.07, 0.14, 0.05, { x: 0.15, y: 0.46, z: -0.15 }, { color: 0x1f1c18 }); g.cyl(0.17, 0.165, 0.06, 9, { y: 0.1 }, { color: BOOT }); g.cyl(0.004, 0.004, 0.4, 4, { x: -0.13, y: 0.75, z: 0.26 }, { color: 0x1c1a17 }); }
+      g.box(0.4, 0.4, 0.27, { y: 0.33 }, vest, 0.03, 0.02); g.box(0.34, 0.42, 0.18, { y: 0.34, z: 0.2 }, { color: 0x85754f, bevel: 0.04 }, 0.03, 0.04);
+      if (g.hi) { for (let i = -1; i <= 1; i++) g.box(0.1, 0.13, 0.07, { x: i * 0.115, y: 0.24, z: -0.165 }, { color: 0x453d2b, bevel: 0.012 }); g.axle(0.07, 0.36, 8, { y: 0.6, z: 0.2 }, { color: 0x8c7c54 }); g.box(0.07, 0.14, 0.05, { x: 0.15, y: 0.46, z: -0.15 }, { color: 0x1f1c18 }); g.cyl(0.17, 0.165, 0.06, 9, { y: 0.1 }, { color: BOOT }); g.cyl(0.004, 0.004, 0.4, 4, { x: -0.13, y: 0.75, z: 0.26 }, { color: 0x1c1a17 }); }
     }),
     head: lod2((g) => {
       g.cyl(0.055, 0.06, 0.12, 7, { y: 0.02 }, { color: SKIN, heat: 1 }); g.sphere(0.1, { y: 0.14 }, { color: SKIN, heat: 1 }, 1.15);
@@ -24,7 +24,7 @@ export function soldierParts(): Record<Bone, Pair> {
     }),
     armU: lod2((g) => { g.sphere(0.075, {}, cloth); g.cyl(0.05, 0.068, 0.27, 8, { y: -0.14 }, cloth); }),
     armL: lod2((g) => { g.sphere(0.052, {}, cloth); g.cyl(0.036, 0.05, 0.25, 8, { y: -0.12 }, cloth); g.box(0.065, 0.1, 0.075, { y: -0.28 }, { color: 0x3a3022, bevel: 0.02, heat: 0.8 }); }),
-    legU: lod2((g) => { g.sphere(0.092, {}, cloth); g.cyl(0.066, 0.09, 0.42, 8, { y: -0.21 }, cloth); if (g.hi) g.box(0.06, 0.14, 0.13, { x: 0.075, y: -0.18 }, { color: 0x5e5238, bevel: 0.015 }); }),
+    legU: lod2((g) => { g.sphere(0.092, {}, cloth); g.cyl(0.066, 0.09, 0.42, 8, { y: -0.21 }, cloth); if (g.hi) g.box(0.06, 0.14, 0.13, { x: 0.075, y: -0.18 }, { color: 0x85754f, bevel: 0.015 }); }),
     legL: lod2((g) => { g.sphere(0.068, {}, cloth); g.box(0.1, 0.12, 0.05, { y: -0.01, z: -0.06 }, vest); g.cyl(0.048, 0.064, 0.34, 8, { y: -0.17 }, cloth); g.cyl(0.056, 0.058, 0.14, 8, { y: -0.34 }, { color: BOOT }); g.box(0.1, 0.09, 0.26, { y: -0.405, z: -0.045 }, { color: BOOT, bevel: 0.025 }); }),
     // Pivot: right-hand grip, muzzle toward -Z.
     rifle: lod2((g) => { const k = { color: 0x24211d, bevel: 0.008, heat: 0.3 }; g.box(0.05, 0.085, 0.34, { y: 0.05, z: -0.1 }, k); g.box(0.045, 0.1, 0.22, { y: 0.03, z: 0.2 }, k); g.tube(0.013, 0.012, 0.4, 7, { y: 0.06, z: -0.46 }, { ...k, heat: 1 }); g.box(0.045, 0.055, 0.22, { y: 0.055, z: -0.34 }, { color: 0x5a4a30 }); g.box(0.03, 0.17, 0.06, { y: -0.05, z: -0.14, rx: 0.25 }, k); if (g.hi) { g.box(0.03, 0.05, 0.1, { y: 0.12, z: -0.08 }, k); g.box(0.03, 0.09, 0.035, { y: -0.03, rx: -0.3 }, k); } }),
