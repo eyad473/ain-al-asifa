@@ -1,0 +1,12 @@
+{
+  "name": "عين العاصفة", "short_name": "عين العاصفة",
+  "description": "طيّار درون وحيد فوق صحراء شاسعة، يصطاد رتلًا مدرعًا قبل أن تصطاده الدفاعات الجوية.",
+  "lang": "ar", "dir": "rtl", "start_url": "./", "scope": "./", "id": "./",
+  "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "any",
+  "background_color": "#20140d", "theme_color": "#20140d", "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
