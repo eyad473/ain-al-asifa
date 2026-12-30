@@ -34,7 +34,7 @@ export class NativeApp {
       case 'available': return `الإصدار ${this.next} جاهز للتنزيل`;
       case 'permission': return 'اسمح للعبة بتثبيت التطبيقات، ثم ارجع إليها';
       case 'downloading': return `ننزّل التحديث ${this.percent}%`;
-      case 'installing': return 'وافق على التثبيت في نافذة النظام';
+      case 'installing': return 'وافق على التثبيت، ثم افتح اللعبة من جديد';
       case 'offline': return 'تعذّر الوصول إلى خادم التحديث. تحقق من الإنترنت وحاول مجددًا';
       case 'failed': return 'لم يكتمل التحديث. حاول مجددًا';
       default: return '';

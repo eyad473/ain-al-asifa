@@ -9,12 +9,14 @@ export class KeyboardMouse {
   /** Set while the remap screen waits for a key. */
   capture: ((code: string | null) => void) | null = null;
   lastUsed = 0;
+  /** Browsers replay a tap as mouse events; those are not a mouse. */
+  fingerAt = -1e9;
   onLockLost: (() => void) | null = null;
   private dragging = false; private wanted = false; private leaving = false;
 
   constructor(private readonly target: HTMLElement, private readonly settings: () => Settings) {
     addEventListener('keydown', (e) => this.key(e, true)); addEventListener('keyup', (e) => this.key(e, false));
-    target.addEventListener('mousedown', (e) => { if (!this.enabled) return; e.preventDefault(); this.lastUsed = performance.now(); if (!this.locked) { this.dragging = true; this.lock(); if (this.wanted) return; } this.button(e.button, true); });
+    target.addEventListener('mousedown', (e) => { if (!this.enabled || performance.now() - this.fingerAt < 1500) return; e.preventDefault(); this.lastUsed = performance.now(); if (!this.locked) { this.dragging = true; this.lock(); if (this.wanted) return; } this.button(e.button, true); });
     addEventListener('mousedown', (e) => { if (this.capture) { e.preventDefault(); e.stopPropagation(); this.finish(`Mouse${e.button}`); } }, true);
     addEventListener('mouseup', (e) => { this.dragging = false; this.button(e.button, false); });
     addEventListener('mousemove', (e) => { if (!this.enabled || !(this.locked || this.dragging)) return; this.lastUsed = performance.now(); if (Math.abs(e.movementX) < 400 && Math.abs(e.movementY) < 400) { this.dx += e.movementX; this.dy += e.movementY; } });

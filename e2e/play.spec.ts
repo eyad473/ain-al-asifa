@@ -61,3 +61,12 @@ test.describe('touch', () => {
     await button(page, 'تم').tap(); await page.getByRole('switch', { name: 'وضع اليد اليسرى' }).tap(); await button(page, 'رجوع').tap(); await button(page, 'تابع').tap(); await page.evaluate(() => dev.run(3.3)); expect((await box('fire')).x).toBeLessThan(195); await layout(page); await shot(page, 'touch-lefty');
   });
 });
+test.describe('touch panel reported as a mouse', () => {
+  test.use({ viewport: SIZES.phone, hasTouch: true, isMobile: false });
+  test('the first tap brings up the touch controls', async ({ page }) => {
+    await page.addInitScript(() => { const real = window.matchMedia.bind(window); window.matchMedia = (q) => real(q === '(pointer: coarse)' ? 'not all' : q); });
+    await open(page); await hold(page); await page.evaluate(go, 'takeoff'); await expect(page.locator('[data-btn=fire]')).toBeHidden();
+    await page.touchscreen.tap(195, 420); await page.evaluate(() => dev.run(0.2)); await expect(page.locator('[data-btn=fire]')).toBeVisible();
+    expect(await page.evaluate(() => [dev.app.input.device, dev.app.mode, document.pointerLockElement])).toEqual(['touch', 'playing', null]);
+  });
+});

@@ -29,6 +29,8 @@ public final class MainActivity extends Activity {
   /** Reserved by Google for in-app content, so it can never resolve to a real site. */
   private static final String HOST = "appassets.androidplatform.net";
   private static final int MIN_WEBVIEW = 94;
+  /** Renderer losses in this process; a device whose WebView keeps dying gets a message, not an endless restart. */
+  private static int losses;
   private WebView web;
   private Updater updater;
 
@@ -41,7 +43,7 @@ public final class MainActivity extends Activity {
       getWindow().setAttributes(p);
     }
     updater = new Updater(this, this::tell);
-    if (webViewMajor() < MIN_WEBVIEW) { explainOldWebView(); return; }
+    if (webViewMajor() < MIN_WEBVIEW) { explain("تحتاج اللعبة إلى إصدار أحدث من «Android System WebView». حدّثه من متجر Play، ثم افتح اللعبة من جديد."); return; }
     open();
   }
 
@@ -70,9 +72,9 @@ public final class MainActivity extends Activity {
     PackageInfo p = WebView.getCurrentWebViewPackage();
     try { return p == null ? 0 : Integer.parseInt(p.versionName.split("\\.")[0]); } catch (NumberFormatException e) { return MIN_WEBVIEW; }
   }
-  private void explainOldWebView() {
+  private void explain(String text) {
     TextView t = new TextView(this);
-    t.setText("تحتاج اللعبة إلى إصدار أحدث من «Android System WebView». حدّثه من متجر Play، ثم افتح اللعبة من جديد.");
+    t.setText(text);
     t.setTextSize(20); t.setTextColor(Color.WHITE); t.setGravity(Gravity.CENTER); t.setPadding(60, 60, 60, 60);
     setContentView(t);
   }
@@ -100,7 +102,10 @@ public final class MainActivity extends Activity {
     }
     @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !HOST.equals(r.getUrl().getHost()); }
     /** The system may reclaim the renderer in the background; start again from the last checkpoint. */
-    @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { web = null; v.destroy(); recreate(); return true; }
+    @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { web = null; setContentView(new View(MainActivity.this)); v.destroy();
+      if (++losses > 3) explain("توقف محرك العرض في جهازك أكثر من مرة. حدّث «Android System WebView» من متجر Play، ثم افتح اللعبة من جديد."); else recreate();
+      return true;
+    }
   }
   private static String mime(String path) {
     String e = path.substring(path.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);

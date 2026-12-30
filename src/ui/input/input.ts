@@ -8,6 +8,9 @@ import { TouchInput } from './touch';
 const MOUSE = 0.0022, TOUCH = 0.0052, PAD_YAW = 2.7, PAD_PITCH = 1.9;
 export type Device = 'keys' | 'touch' | 'pad';
 
+/** Some WebViews on phones report no coarse pointer, so inside the app a touch panel is enough. */
+export const touchFirst = (): boolean => matchMedia('(pointer: coarse)').matches || ('AndroidApp' in window && navigator.maxTouchPoints > 0);
+
 /** Merges every input device into the simulation's controls. */
 export class Input {
   readonly keys: KeyboardMouse; readonly pad = new PadInput(); readonly touch: TouchInput;
@@ -17,7 +20,9 @@ export class Input {
 
   constructor(canvas: HTMLElement, private readonly settings: () => Settings, inset: () => { l: number; r: number; t: number; b: number }) {
     this.keys = new KeyboardMouse(canvas, settings); this.touch = new TouchInput(settings, inset);
-    this.device = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys';
+    this.device = touchFirst() ? 'touch' : 'keys';
+    // A finger anywhere, menus included, is proof enough whatever the browser claims.
+    addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { this.device = 'touch'; this.touch.lastUsed = this.keys.fingerAt = performance.now(); } }, { capture: true, passive: true });
   }
   enable(on: boolean): void {
     this.keys.enabled = this.touch.enabled = on; this.keys.release(); this.touch.release(); this.keys.pressed.clear(); this.pad.pressed.clear(); this.keys.dx = this.keys.dy = 0; this.ui.clear();

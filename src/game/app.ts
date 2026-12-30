@@ -13,7 +13,7 @@ import { Governor, guessQuality } from '../render/governor';
 import { Stage } from '../render/stage';
 import { clear, h } from '../ui/dom';
 import { Hud } from '../ui/hud';
-import { Input } from '../ui/input/input';
+import { Input, touchFirst } from '../ui/input/input';
 import { paintMap } from '../ui/mapImage';
 import { Marks, TONES, TONES_CB } from '../ui/marks';
 import { focusFirst, moveFocus } from '../ui/focus';
@@ -61,7 +61,7 @@ export class App implements Shell {
   }
   private autoQuality(): QualityId {
     const gl = this.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'), name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-    return guessQuality(name, matchMedia('(pointer: coarse)').matches, (navigator as { deviceMemory?: number }).deviceMemory ?? 8, navigator.hardwareConcurrency || 4);
+    return guessQuality(name, touchFirst(), (navigator as { deviceMemory?: number }).deviceMemory ?? 8, navigator.hardwareConcurrency || 4);
   }
   private buildStage(id: QualityId): void {
     const old = this.stage as Stage | undefined, rig = old?.rig; old?.dispose();
