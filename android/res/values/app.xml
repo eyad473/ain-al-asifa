@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">عين العاصفة</string>
+  <color name="sand">#1a100a</color>
+  <style name="Game" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/sand</item>
+    <item name="android:statusBarColor">@color/sand</item>
+    <item name="android:navigationBarColor">@color/sand</item>
+  </style>
+</resources>

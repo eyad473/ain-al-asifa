@@ -7,3 +7,4 @@ shots
 *.log
 dist-e2e
 release
+android/signing

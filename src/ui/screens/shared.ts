@@ -1,6 +1,7 @@
 import type { SaveStore } from '../../core/save';
 import type { MissionId } from '../../missions/types';
 import type { DroneId } from '../../config/player';
+import type { NativeApp } from '../../game/native';
 import type { Input } from '../input/input';
 import { h, icon } from '../dom';
 
@@ -12,6 +13,7 @@ export interface Shell {
   applySettings(): void; click(kind?: 'click' | 'back' | 'locked' | 'checkpoint'): void;
   showDrone(id: DroneId): void;
   install: (() => void) | null;
+  native: NativeApp | null;
   announce(text: string): void;
 }
 export interface Screen { el: HTMLElement; destroy?: () => void; onBack?: () => void }

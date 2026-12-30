@@ -25,6 +25,7 @@ import type { Screen, Shell } from '../ui/screens/shared';
 import { touchEditor } from '../ui/screens/touchEditor';
 import { World } from '../world/world';
 import { MenuScene } from './menuScene';
+import { NativeApp } from './native';
 import { Session } from './session';
 
 export type Mode = 'menu' | 'playing' | 'paused' | 'countdown' | 'ending' | 'results';
@@ -42,6 +43,8 @@ export class App implements Shell {
   /** Turned off by tests that drive frames themselves. */
   auto = true;
   readonly frameTimes: number[] = [];
+
+  readonly native = NativeApp.find(window as never);
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly root: HTMLElement) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -90,6 +93,8 @@ export class App implements Shell {
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.pause(); this.auto = false; });
     this.canvas.addEventListener('webglcontextrestored', () => { this.auto = true; this.buildStage(this.qualityId); });
     addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); const p = e as Event & { prompt(): Promise<unknown> }; this.install = () => { this.install = null; void p.prompt().catch(() => undefined); this.refreshTitle(); }; this.refreshTitle(); });
+    // The Android back key: false lets the shell send the game to the background.
+    (window as { appBack?: () => boolean }).appBack = () => { if (this.mode === 'playing' || this.mode === 'countdown') this.pause(); else if (this.mode === 'menu' && this.stack.length < 2) return false; else this.back(); return true; };
     addEventListener('appinstalled', () => { this.install = null; this.refreshTitle(); });
   }
   private refreshTitle(): void { if (this.mode === 'menu' && this.stack.length === 1) this.show('title'); }
@@ -102,6 +107,7 @@ export class App implements Shell {
     if (this.mode !== 'menu') for (let i = 0; i < 17; i++) this.padHeld.add(i);
     this.screen?.destroy?.(); clear(this.ui); this.screen = s; if (s) { this.ui.append(s.el); if (this.input.device !== 'touch') focusFirst(this.ui); } this.root.dataset.mode = this.mode; }
   private show(name: string, arg?: string): void {
+    if (this.native) this.native.onChange = () => this.refreshTitle();
     this.menu.hangar = name === 'hangar' && this.mode === 'menu';
     const make: Record<string, () => Screen> = { title: () => title(this), campaign: () => campaign(this, arg), hangar: () => hangar(this), record: () => recordScreen(this), settings: () => settings(this), touch: () => touchEditor(this), pause: () => this.pauseScreen() };
     const s = make[name]!(); this.mount(s); this.root.dataset.screen = name;
@@ -158,7 +164,7 @@ export class App implements Shell {
   }
 
   // ---- frame ---------------------------------------------------------------------------------------------------
-  start(): void { const f = (t: number): void => { requestAnimationFrame(f); if (this.hidden || !this.auto) { this.last = 0; return; } const dt = this.last ? Math.min(0.25, (t - this.last) / 1000) : STEP; this.last = t; this.frame(dt); }; requestAnimationFrame(f); }
+  start(): void { this.native?.check(); const f = (t: number): void => { requestAnimationFrame(f); if (this.hidden || !this.auto) { this.last = 0; return; } const dt = this.last ? Math.min(0.25, (t - this.last) / 1000) : STEP; this.last = t; this.frame(dt); }; requestAnimationFrame(f); }
   frame(dt: number): void {
     if (this.mode !== 'playing') this.menuPad();
     if (this.mode === 'menu') { this.menuFrame(dt); return; }

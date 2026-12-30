@@ -18,6 +18,7 @@ export function title(s: Shell): Screen {
   if (r) item('تابع المهمة', `${missionById(r.id).name}، من آخر نقطة حفظ`, () => s.play(r.id, true), true);
   else item(d.stats.missions ? 'المهمة التالية' : 'ابدأ', missionById(open).name, () => s.go('campaign', open), true);
   item('الحملة', `${totalStars(d)} من 24 نجمة`, () => s.go('campaign')); item('الحظيرة', `${d.points} نقطة`, () => s.go('hangar')); item('السجل', `${d.medals.length} من ${MEDALS.length} وسامًا`, () => s.go('record')); item('الإعدادات', '', () => s.go('settings'));
+  if (s.native?.pending) { const n = s.native; item('حدّث اللعبة', n.status, () => n.install()); }
   if (s.install) { const go = s.install; item('ثبّت اللعبة على جهازك', '', go); }
   return { el: h('section', { class: 'screen title' }, h('div', { class: 'title-box' }, h('h1', { class: 'logo' }, 'عين ', h('span', null, 'العاصفة')), nav, s.store.persistent ? null : h('p', { class: 'note' }, 'المتصفح يمنع الحفظ، لذلك سيضيع تقدمك عند إغلاق الصفحة.'))), onBack: () => undefined };
 }

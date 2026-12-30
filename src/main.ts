@@ -18,4 +18,4 @@ async function boot(): Promise<void> {
   document.documentElement.dataset.ready = '1'; performance.mark('ready');
 }
 boot().catch((e: unknown) => { console.error(e); fail('تعذّر تشغيل اللعبة. أعد تحميل الصفحة، وإن تكرر ذلك فجرّب متصفحًا آخر.'); });
-if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => undefined); });
+if (import.meta.env.PROD && !('AndroidApp' in window) && 'serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => undefined); });

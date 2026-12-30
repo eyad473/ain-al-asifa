@@ -1,5 +1,6 @@
 import { type Action, ACTIONS, DEFAULT_KEYS, defaultSettings, TEXT_SIZES } from '../../config/settings';
 import { QUALITY } from '../../config/quality';
+import type { NativeApp } from '../../game/native';
 import { clear, h } from '../dom';
 import { PAD_HELP } from '../input/gamepad';
 import { keyName } from '../input/keyboard';
@@ -10,6 +11,13 @@ const TABS: readonly (readonly [Tab, string])[] = [['control', 'التحكم'], 
 let last: Tab = 'control';
 const pct = (v: number): string => `${Math.round(v * 100)}%`;
 
+/** Only inside the Android app: shows the version and follows the updater live. */
+function updateRow(s: Shell, n: NativeApp): HTMLElement {
+  const box = row(`إصدار التطبيق ${n.version}`, button('', () => { s.click(); if (n.pending) n.install(); else n.check(); }), ' '), b = box.querySelector('button')!, note = box.querySelector('small')!;
+  note.setAttribute('aria-live', 'polite');
+  const draw = (): void => { b.textContent = n.pending ? 'حدّث الآن' : 'ابحث عن تحديث'; b.disabled = n.busy; note.textContent = n.status; };
+  s.native!.onChange = draw; draw(); return box;
+}
 export function settings(s: Shell): Screen {
   const d = s.store.data.settings, body = h('div', { class: 'scroll set-body' });
   const save = (): void => { s.applySettings(); s.store.write(); };
@@ -36,7 +44,7 @@ export function settings(s: Shell): Screen {
     picture: () => body.append(row('الجودة', choice('الجودة', [['auto', 'تلقائية'], ...Object.values(QUALITY).map((q) => [q.id, q.name] as const)] as const, d.quality, (v) => { d.quality = v; save(); }), 'التلقائية تختار حسب جهازك، ثم تضبط الدقة أثناء اللعب')),
     access: () => body.append(
       row('حجم النص', choice('حجم النص', TEXT_SIZES, d.textSize, (v) => { d.textSize = v; save(); })), toggle('وضع عمى الألوان', d.colorblind, (v) => { d.colorblind = v; save(); }, 'علامات بيضاء وصفراء عالية التباين'), toggle('تقليل الوميض', d.reduceFlash, (v) => { d.reduceFlash = v; save(); }, 'يخفف وميض الانفجارات وتشويش البث'), toggle('تقليل الحركة', d.reduceMotion, (v) => { d.reduceMotion = v; save(); }, 'يخفف اهتزاز الكاميرا وحركة القوائم'),
-      row('التقدم', confirmButton('امحُ التقدم', 'اضغط مجددًا للتأكيد', () => { s.store.reset(); s.click('back'); s.announce('مُحي التقدم'); }, 'danger'), 'يمحو المهام والترقيات والأوسمة، ويُبقي الإعدادات'), row('الإعدادات', button('استعد الإعدادات الأصلية', () => { s.click(); Object.assign(d, defaultSettings(matchMedia('(prefers-reduced-motion: reduce)').matches)); save(); show('access'); s.announce('عادت الإعدادات إلى أصلها'); }))),
+      row('التقدم', confirmButton('امحُ التقدم', 'اضغط مجددًا للتأكيد', () => { s.store.reset(); s.click('back'); s.announce('مُحي التقدم'); }, 'danger'), 'يمحو المهام والترقيات والأوسمة، ويُبقي الإعدادات'), row('الإعدادات', button('استعد الإعدادات الأصلية', () => { s.click(); Object.assign(d, defaultSettings(matchMedia('(prefers-reduced-motion: reduce)').matches)); save(); show('access'); s.announce('عادت الإعدادات إلى أصلها'); })), s.native ? updateRow(s, s.native) : ''),
   };
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
   const show = (t: Tab): void => { last = t; s.input.keys.capture = null; clear(body); views[t](); body.scrollTop = 0; for (const b of tabs.children) b.setAttribute('aria-selected', String((b as HTMLElement).dataset.tab === t)); };
